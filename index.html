@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hibi Diary</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── SEASONAL THEMES ── */
+/* Spring: Mar–May — warm cream, dusty rose undertone */
+:root {
+  --cream:  #f6f3ed;
+  --cream2: #ede8de;
+  --cream3: #e0d9cc;
+  --ink:    #2a2723;
+  --ink2:   #76706a;
+  --ink3:   #aca59e;
+  --spine:  #cdc6bc;
+  --season-accent: #c4b5a8;
+  --body-bg1: #cdc8c0;
+  --body-bg2: #bab5ad;
+}
+/* Summer: Jun–Aug — lighter, slightly cooler ivory */
+[data-season="summer"] {
+  --cream:  #f8f6f1;
+  --cream2: #efece4;
+  --cream3: #e3dfd5;
+  --ink:    #28261f;
+  --ink2:   #787060;
+  --ink3:   #a8a294;
+  --spine:  #d0c9bc;
+  --season-accent: #b8aa98;
+  --body-bg1: #cac4b8;
+  --body-bg2: #b8b2a6;
+}
+/* Autumn: Sep–Nov — warmer amber-tinted parchment */
+[data-season="autumn"] {
+  --cream:  #f4f0e8;
+  --cream2: #ebe4d8;
+  --cream3: #ddd5c6;
+  --ink:    #2c2618;
+  --ink2:   #7a7060;
+  --ink3:   #b0a890;
+  --spine:  #cec4b0;
+  --season-accent: #c0ae94;
+  --body-bg1: #ccc4b4;
+  --body-bg2: #bab0a0;
+}
+/* Winter: Dec–Feb — cooler, slightly bluish white */
+[data-season="winter"] {
+  --cream:  #f5f4f2;
+  --cream2: #eceae6;
+  --cream3: #dddbd6;
+  --ink:    #252428;
+  --ink2:   #70707a;
+  --ink3:   #a8a8b0;
+  --spine:  #ccccd2;
+  --season-accent: #b4b4c0;
+  --body-bg1: #c8c8ce;
+  --body-bg2: #b8b8be;
+}
+
+body {
+  background: var(--body-bg1);
+  background-image: radial-gradient(ellipse at 30% 50%, var(--body-bg1), var(--body-bg2));
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  padding: 40px 20px;
+  transition: background 1.5s ease;
+}
+
+/* ── BOOK ── */
+.book {
+  width: min(1060px, 100%);
+  background: var(--cream);
+  box-shadow: 0 2px 0 #bcb6ae, 0 4px 0 #aca6a0, 0 22px 55px rgba(0,0,0,0.18), 0 5px 14px rgba(0,0,0,0.1);
+  border-radius: 2px 6px 6px 2px;
+  display: flex; flex-direction: column;
+  position: relative;
+  transition: background 1.5s ease;
+}
+.book::before {
+  content: '';
+  position: absolute; left:0; top:0; bottom:0; width:30px;
+  background: linear-gradient(to right, rgba(0,0,0,0.055) 0%, rgba(0,0,0,0.015) 60%, transparent);
+  pointer-events: none; z-index: 2; border-radius: 2px 0 0 2px;
+}
+.book::after {
+  content: '';
+  position: absolute; left:50%; top:0; bottom:0; width:1px;
+  background: linear-gradient(to bottom, transparent, var(--spine) 8%, var(--spine) 92%, transparent);
+  transform: translateX(-50%); z-index: 1;
+}
+.book-inner { padding: 44px 52px 34px 52px; flex:1; position:relative; z-index:2; }
+.top-bar { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:26px; }
+.month-num { font-family:'EB Garamond',serif; font-style:italic; font-size:60px; font-weight:400; color:var(--ink); letter-spacing:-2px; line-height:1; }
+.top-right { display:flex; gap:16px; align-items:center; padding-bottom:8px; }
+.hdr-btn { font-family:'Cormorant Garamond',serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--ink3); background:none; border:none; cursor:pointer; transition:color 0.2s; padding:0; }
+.hdr-btn:hover { color:var(--ink); }
+
+/* ── CALENDAR ── */
+.day-headers { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--cream3); border-left:1px solid var(--cream3); }
+.dh { font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--ink3); text-align:center; padding:9px 4px 7px; border-right:1px solid var(--cream3); border-bottom:1px solid var(--cream3); }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); border-left:1px solid var(--cream3); }
+.day-cell { border-right:1px solid var(--cream3); border-bottom:1px solid var(--cream3); min-height:116px; position:relative; cursor:pointer; transition:background 0.15s; overflow:visible; }
+.day-cell.empty { cursor:default; }
+.day-cell:not(.empty):not(.filled):hover { background:rgba(0,0,0,0.017); }
+
+/* Date + weather column — stacked vertically, top-left of cell */
+.cell-header { position:absolute; top:0; left:0; width:22px; bottom:0; display:flex; flex-direction:column; align-items:center; padding:7px 0 6px; gap:4px; z-index:4; pointer-events:none; }
+.day-num { font-family:'EB Garamond',serif; font-style:italic; font-size:12px; color:var(--ink3); line-height:1; user-select:none; }
+.day-cell.today .day-num { color:var(--ink2); font-style:normal; }
+.wx-mark { line-height:1; cursor:pointer; pointer-events:all; transition:opacity 0.15s; }
+.wx-mark:hover { opacity:0.6; }
+.wx-mark svg { display:block; }
+
+/* ── STAMP on cell ── */
+.stamp-wrap { position:absolute; top:6px; left:22px; right:6px; bottom:6px; display:flex; align-items:center; justify-content:center; }
+.stamp {
+  position:relative;
+  width: min(calc(100% - 0px), calc((100% - 0px)));
+  aspect-ratio: 3/4;
+  max-height: 100%;
+  cursor:pointer;
+  transition: transform 0.22s cubic-bezier(0.2,0.8,0.4,1), box-shadow 0.22s;
+  /* contact shadow — tight and dark at base, barely any spread = sitting on page */
+  box-shadow:
+    0 1px 2px rgba(0,0,0,0.18),
+    0 2px 5px rgba(0,0,0,0.10),
+    0 0 0 0.5px rgba(0,0,0,0.04);
+  border-radius: 1px;
+}
+.stamp:hover {
+  transform: scale(1.04) rotate(-0.8deg) translateY(-1px);
+  box-shadow:
+    0 3px 8px rgba(0,0,0,0.16),
+    0 6px 16px rgba(0,0,0,0.09),
+    0 0 0 0.5px rgba(0,0,0,0.04);
+}
+/* slight random rotation per cell — applied via JS */
+.stamp-img { width:100%; height:100%; object-fit:cover; display:block; border-radius:1px; }
+.stamp-perf { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+.del-btn { position:absolute; top:-7px; right:-7px; width:17px; height:17px; background:var(--ink); color:var(--cream); border:none; border-radius:50%; font-size:10px; cursor:pointer; display:none; align-items:center; justify-content:center; z-index:10; line-height:1; }
+.stamp:hover .del-btn { display:flex; }
+.add-hint { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity 0.18s; pointer-events:none; }
+.day-cell:not(.filled):not(.empty):hover .add-hint { opacity:1; }
+.add-ring { width:26px; height:26px; border:1px dashed var(--ink3); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:200; color:var(--ink3); line-height:1; }
+
+/* ── NAV ── */
+.nav-bar { display:flex; align-items:center; justify-content:space-between; padding:18px 52px 20px; border-top:1px solid var(--cream3); position:relative; z-index:2; }
+.nav-btn { background:none; border:none; font-family:'EB Garamond',serif; font-size:22px; color:var(--ink3); cursor:pointer; transition:color 0.18s, transform 0.15s; padding:0 6px; line-height:1; }
+.nav-btn:hover { color:var(--ink); transform:scale(1.15); }
+.nav-year { font-size:10px; letter-spacing:5px; text-transform:uppercase; color:var(--ink3); user-select:none; }
+
+/* ── CONTACT FOOTER ── */
+.book-footer {
+  text-align:center;
+  padding:10px 52px 18px;
+  font-family:'Cormorant Garamond', serif;
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--ink3);
+  opacity:0.55;
+  user-select:none;
+  position:relative; z-index:2;
+  transition: color 1.5s;
+}
+
+/* ── OVERLAYS ── */
+.overlay { display:none; position:fixed; inset:0; background:rgba(20,18,14,0.7); z-index:100; align-items:center; justify-content:center; backdrop-filter:blur(5px); padding:20px; }
+.overlay.open { display:flex; }
+
+/* ── STAMPER MODAL ── */
+.stamper-modal {
+  display:flex; flex-direction:column; align-items:center; gap:0;
+  animation: modalIn 0.3s cubic-bezier(0.34,1.3,0.64,1) both;
+  position:relative;
+}
+
+/* The stamper device */
+.stamper-device {
+  width:280px;
+  position:relative;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* Top handle part */
+.stamper-top {
+  width:100%;
+  background: linear-gradient(160deg, #a8c8d8 0%, #8ab8cc 40%, #7aaabb 100%);
+  border-radius:22px 22px 8px 8px;
+  padding:18px 18px 12px;
+  position:relative;
+  box-shadow: 0 2px 0 #6a9aaa, 0 4px 0 #5a8a9a, inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -1px 0 rgba(0,0,0,0.1);
+  transition:transform 0.12s cubic-bezier(0.34,1.2,0.64,1), box-shadow 0.12s;
+  transform-origin: center bottom;
+}
+.stamper-device.pressing .stamper-top {
+  transform: scaleY(0.88) translateY(4px);
+  box-shadow: 0 1px 0 #6a9aaa, 0 2px 0 #5a8a9a, inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+/* Window frame inside top */
+.stamper-window-frame {
+  background: #c8d8e0;
+  border-radius:6px;
+  padding:6px;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.15), inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* The stamp preview window */
+.stamper-window {
+  width:100%; aspect-ratio:4/5;
+  position:relative;
+  overflow:hidden;
+  background:#e8e4dc;
+  cursor:grab;
+  touch-action:none;
+}
+.stamper-window:active { cursor:grabbing; }
+.stamper-preview-img {
+  position:absolute; transform-origin:top left;
+  user-select:none; -webkit-user-drag:none; pointer-events:none;
+}
+.stamper-window-perf {
+  position:absolute; inset:0; width:100%; height:100%;
+  pointer-events:none; z-index:4;
+}
+/* "Press" button strip */
+.stamper-button-strip {
+  height:10px;
+  background: linear-gradient(to right, #5a8898, #7aacbc, #5a8898);
+  border-radius:3px;
+  margin-top:8px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Body lower section */
+.stamper-body {
+  width:88%; margin:0 auto;
+  background: linear-gradient(160deg, #9ab8c8 0%, #8aaabb 100%);
+  border-radius:0 0 4px 4px;
+  padding:8px 10px 10px;
+  box-shadow: 0 3px 0 #5a8898, 0 6px 0 #4a7888, inset 0 -1px 0 rgba(0,0,0,0.1);
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px;
+}
+.stamper-body-cell {
+  background:rgba(0,0,0,0.06);
+  border-radius:3px;
+  height:18px;
+}
+.stamper-base {
+  width:82%; margin:0 auto;
+  background: linear-gradient(160deg, #8ab0c0, #7aa0b0);
+  border-radius:0 0 12px 12px;
+  height:28px;
+  box-shadow: 0 4px 0 #4a7888, inset 0 1px 0 rgba(255,255,255,0.15);
+  display:flex; align-items:center; justify-content:center; gap:16px;
+}
+.stamper-screw {
+  width:8px; height:8px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, #ccd8e0, #88a8b8);
+  box-shadow:0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Stamp instruction */
+.stamper-hint {
+  font-family:'Cormorant Garamond',serif;
+  font-size:11px; letter-spacing:3px; text-transform:uppercase;
+  color:rgba(255,255,255,0.45);
+  margin-top:12px; text-align:center;
+}
+.stamper-hint small {
+  display:block; font-size:9px; letter-spacing:2px;
+  color:rgba(255,255,255,0.25); margin-top:3px;
+}
+
+/* Ink splat animation */
+.ink-splat {
+  position:fixed; pointer-events:none; z-index:999;
+  transform:translate(-50%,-50%) scale(0);
+  transition:none;
+}
+.ink-splat.go {
+  animation: splatAnim 0.45s cubic-bezier(0.2,0.8,0.4,1) forwards;
+}
+@keyframes splatAnim {
+  0%   { transform:translate(-50%,-50%) scale(0); opacity:1; }
+  60%  { transform:translate(-50%,-50%) scale(1.1); opacity:0.8; }
+  100% { transform:translate(-50%,-50%) scale(1.4); opacity:0; }
+}
+
+/* ── WEATHER EDIT modal ── */
+.wx-edit-modal {
+  background:var(--cream);
+  border-radius:4px;
+  padding:28px 28px 24px;
+  width:min(380px,100%);
+  display:flex; flex-direction:column; gap:16px;
+  box-shadow:0 40px 100px rgba(0,0,0,0.3);
+  animation:modalIn 0.25s cubic-bezier(0.34,1.4,0.64,1) both;
+}
+.wx-edit-title { font-family:'EB Garamond',serif; font-style:italic; font-size:20px; color:var(--ink); }
+.wx-style-tabs { display:flex; gap:6px; }
+.wx-tab { flex:1; padding:7px 4px; background:var(--cream2); border:1px solid transparent; border-radius:3px; cursor:pointer; font-family:'Cormorant Garamond',serif; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--ink3); transition:all 0.14s; text-align:center; }
+.wx-tab.active { border-color:var(--ink2); color:var(--ink2); background:transparent; }
+.wx-tab:hover { background:var(--cream3); }
+.wx-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.wx-opt { background:var(--cream2); border:1.5px solid transparent; border-radius:3px; padding:10px 4px 8px; cursor:pointer; text-align:center; transition:all 0.14s; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.wx-opt:hover { background:var(--cream3); }
+.wx-opt.active { border-color:var(--ink2); background:transparent; }
+.wx-opt-name { font-family:'Cormorant Garamond',serif; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:var(--ink3); line-height:1; }
+.wx-opt.active .wx-opt-name { color:var(--ink2); }
+.wx-clear-btn { background:transparent; border:none; font-family:'Cormorant Garamond',serif; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--ink3); cursor:pointer; align-self:flex-end; transition:color 0.15s; }
+.wx-clear-btn:hover { color:var(--ink); }
+.wx-btn-row { display:flex; gap:8px; }
+.btn { flex:1; padding:11px; border:none; cursor:pointer; font-family:'Cormorant Garamond',serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; border-radius:2px; transition:all 0.15s; }
+.btn-primary { background:var(--ink); color:var(--cream); }
+.btn-primary:hover { background:#3d3a34; }
+.btn-ghost { background:transparent; color:var(--ink3); border:1px solid var(--cream3); }
+.btn-ghost:hover { color:var(--ink); border-color:var(--ink3); }
+
+/* ── EXPORT toast ── */
+.toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--ink); color:var(--cream); font-family:'Cormorant Garamond',serif; font-size:11px; letter-spacing:3px; text-transform:uppercase; padding:12px 24px; border-radius:2px; opacity:0; transition:all 0.3s; pointer-events:none; white-space:nowrap; z-index:500; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── SOURCE PICKER ── */
+.source-modal {
+  background: var(--cream);
+  border-radius: 4px;
+  padding: 28px 32px 26px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+  animation: modalIn 0.25s cubic-bezier(0.34,1.4,0.64,1) both;
+}
+.source-title { font-family:'EB Garamond',serif; font-style:italic; font-size:20px; color:var(--ink); }
+.source-row { display:flex; gap:16px; }
+.source-btn {
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  padding:20px 28px;
+  background: var(--cream2);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family:'Cormorant Garamond',serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--ink3);
+  transition: all 0.15s;
+}
+.source-btn:hover { border-color: var(--ink3); color: var(--ink); background: transparent; }
+.source-btn svg { color: var(--ink3); transition: color 0.15s; }
+.source-btn:hover svg { color: var(--ink); }
+
+@keyframes modalIn { from { opacity:0; transform:scale(0.93) translateY(12px); } to { opacity:1; transform:scale(1) translateY(0); } }
+#file-input, #camera-input, #crop-canvas, #export-canvas { display:none; }
+@media (max-width:640px) {
+  .book-inner { padding:28px 20px 22px; }
+  .nav-bar { padding:16px 20px 22px; }
+  .month-num { font-size:42px; }
+  .day-cell { min-height:76px; }
+  .stamper-device { width:220px; }
+}
+</style>
+</head>
+<body>
+
+<div class="book">
+  <div class="book-inner">
+    <div class="top-bar">
+      <div class="month-num" id="month-num">03</div>
+      <div class="top-right">
+        <button class="hdr-btn" onclick="exportPage()" title="Export for desktop">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="7" y1="1" x2="7" y2="9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <polyline points="4,6.5 7,9.5 10,6.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M2 11h10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="hdr-btn" onclick="exportShare()" title="Share — portrait 4:5 for Instagram">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="1" width="8" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+            <line x1="5" y1="4" x2="9" y2="4" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <line x1="5" y1="6.5" x2="9" y2="6.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            <line x1="5" y1="9" x2="7.5" y2="9" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="hdr-btn" id="lang-btn" onclick="toggleLang()">日本語</button>
+      </div>
+    </div>
+    <div class="day-headers" id="day-headers"></div>
+    <div class="cal-grid" id="grid"></div>
+  </div>
+  <div class="nav-bar">
+    <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+    <div class="nav-year" id="year-lbl">2026</div>
+    <button class="nav-btn" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="book-footer" id="book-footer"></div>
+</div>
+
+<!-- Stamper overlay — click backdrop to cancel -->
+<div class="overlay" id="stamper-overlay" onclick="handleOverlayClick(event)">
+  <div class="stamper-modal">
+
+    <!-- The device -->
+    <div class="stamper-device" id="stamper-device" onclick="triggerPress()">
+      <div class="stamper-top" id="stamper-top">
+        <div class="stamper-window-frame">
+          <div class="stamper-window" id="stamper-window">
+            <img class="stamper-preview-img" id="stamper-img" draggable="false">
+            <canvas class="stamper-window-perf" id="stamper-perf"></canvas>
+          </div>
+        </div>
+        <div class="stamper-button-strip"></div>
+      </div>
+      <div class="stamper-body">
+        <div class="stamper-body-cell"></div>
+        <div class="stamper-body-cell"></div>
+        <div class="stamper-body-cell"></div>
+        <div class="stamper-body-cell" style="grid-column:1/3"></div>
+        <div class="stamper-body-cell"></div>
+      </div>
+      <div class="stamper-base">
+        <div class="stamper-screw"></div>
+        <div class="stamper-screw"></div>
+      </div>
+    </div>
+
+    <div class="stamper-hint">
+      Press to stamp
+      <small>Drag to pan · Pinch to zoom</small>
+    </div>
+  </div>
+</div>
+
+<!-- Ink splat element -->
+<div class="ink-splat" id="ink-splat">
+  <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+    <ellipse cx="40" cy="40" rx="32" ry="30" fill="rgba(42,40,37,0.18)"/>
+    <ellipse cx="20" cy="28" rx="8" ry="7" fill="rgba(42,40,37,0.13)" transform="rotate(-20 20 28)"/>
+    <ellipse cx="60" cy="24" rx="6" ry="5" fill="rgba(42,40,37,0.12)" transform="rotate(15 60 24)"/>
+    <ellipse cx="58" cy="55" rx="7" ry="6" fill="rgba(42,40,37,0.11)" transform="rotate(-10 58 55)"/>
+    <ellipse cx="22" cy="56" rx="5" ry="4" fill="rgba(42,40,37,0.1)" transform="rotate(25 22 56)"/>
+    <circle cx="40" cy="10" r="3" fill="rgba(42,40,37,0.09)"/>
+    <circle cx="68" cy="40" r="2.5" fill="rgba(42,40,37,0.08)"/>
+    <circle cx="40" cy="70" r="3" fill="rgba(42,40,37,0.09)"/>
+    <circle cx="12" cy="40" r="2.5" fill="rgba(42,40,37,0.08)"/>
+  </svg>
+</div>
+
+<!-- Feeling edit overlay -->
+<div class="overlay" id="wx-overlay">
+  <div class="wx-edit-modal">
+    <div class="wx-edit-title">How did it feel?</div>
+    <div class="wx-style-tabs" id="wx-style-tabs">
+      <button class="wx-tab active" data-style="line" onclick="setWxStyle(this,'line')">Line</button>
+      <button class="wx-tab" data-style="filled" onclick="setWxStyle(this,'filled')">Filled</button>
+      <button class="wx-tab" data-style="dot" onclick="setWxStyle(this,'dot')">Dot</button>
+    </div>
+    <div class="wx-grid" id="wx-grid"></div>
+    <button class="wx-clear-btn" onclick="clearWx()">Clear</button>
+    <div class="wx-btn-row">
+      <button class="btn btn-ghost" onclick="closeWxEdit()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveWx()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Source picker: camera or album -->
+<div class="overlay" id="source-overlay" onclick="handleSourceOverlayClick(event)">
+  <div class="source-modal">
+    <div class="source-title">Add a memory</div>
+    <div class="source-row">
+      <button class="source-btn" onclick="pickSource('camera')">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="3" y="8" width="22" height="16" rx="2.5" stroke="currentColor" stroke-width="1.4"/><circle cx="14" cy="16" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 8V7a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="22" cy="12" r="1" fill="currentColor"/></svg>
+        <span>Camera</span>
+      </button>
+      <button class="source-btn" onclick="pickSource('album')">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="3" y="5" width="22" height="18" rx="2.5" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="12" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M3 20l6-5 4 4 3-3 9 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Album</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- album upload (hidden) -->
+<input type="file" id="file-input" accept="image/*">
+<!-- camera capture (hidden) -->
+<input type="file" id="camera-input" accept="image/*" capture="environment">
+<canvas id="crop-canvas"></canvas>
+<canvas id="export-canvas"></canvas>
+
+<script data-cfasync="false">
+// Email — split to avoid Cloudflare email protection mangling
+const _e = 'captainpoofypants' + '\u0040' + 'gmail.com';
+document.getElementById('book-footer').textContent = 'Hibi Diary · made by Lynn Lim · ' + _e;
+const _exportEmail = _e;
+// ─────────────────────────────────────────────
+// EMOTION DEFINITIONS — 3 styles each
+// Icons: joy, calm, melancholy, tender, restless, grateful, anxious, numb
+// ─────────────────────────────────────────────
+function makeJoy(style, size, col) {
+  if (style==='line') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 13.5 Q11 17 14.5 13.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="1" fill="${col}"/><circle cx="13.5" cy="9.5" r="1" fill="${col}"/></svg>`;
+  if (style==='filled') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" fill="${col}" opacity="0.15"/><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.4"/><path d="M7.5 13.5 Q11 17 14.5 13.5" stroke="${col}" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="1.2" fill="${col}"/><circle cx="13.5" cy="9.5" r="1.2" fill="${col}"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="1.5" fill="${col}"/><circle cx="11" cy="3" r="1.2" fill="${col}"/><circle cx="11" cy="19" r="1.2" fill="${col}"/><circle cx="3" cy="11" r="1.2" fill="${col}"/><circle cx="19" cy="11" r="1.2" fill="${col}"/><circle cx="5.7" cy="5.7" r="1" fill="${col}"/><circle cx="16.3" cy="16.3" r="1" fill="${col}"/><circle cx="16.3" cy="5.7" r="1" fill="${col}"/><circle cx="5.7" cy="16.3" r="1" fill="${col}"/></svg>`;
+}
+function makeCalm(style, size, col) {
+  if (style==='line') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><line x1="7.5" y1="14" x2="14.5" y2="14" stroke="${col}" stroke-width="1.3" stroke-linecap="round"/><circle cx="8.5" cy="9.5" r="1" fill="${col}"/><circle cx="13.5" cy="9.5" r="1" fill="${col}"/></svg>`;
+  if (style==='filled') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" fill="${col}" opacity="0.1"/><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.4"/><line x1="7.5" y1="14" x2="14.5" y2="14" stroke="${col}" stroke-width="1.5" stroke-linecap="round"/><circle cx="8.5" cy="9.5" r="1.2" fill="${col}"/><circle cx="13.5" cy="9.5" r="1.2" fill="${col}"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="2" fill="${col}"/><circle cx="11" cy="4" r="1.2" fill="${col}"/><circle cx="11" cy="18" r="1.2" fill="${col}"/><circle cx="4" cy="11" r="1.2" fill="${col}"/><circle cx="18" cy="11" r="1.2" fill="${col}"/></svg>`;
+}
+function makeMelancholy(style, size, col) {
+  if (style==='line') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 15.5 Q11 12.5 14.5 15.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="1" fill="${col}"/><circle cx="13.5" cy="9.5" r="1" fill="${col}"/></svg>`;
+  if (style==='filled') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" fill="${col}" opacity="0.08"/><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.4"/><path d="M7.5 15.5 Q11 12.5 14.5 15.5" stroke="${col}" stroke-width="1.5" stroke-linecap="round" fill="none"/><line x1="8" y1="9" x2="9" y2="10.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round"/><line x1="13" y1="9" x2="14" y2="10.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="1.5" fill="${col}"/><circle cx="8.5" cy="9.5" r="1.2" fill="${col}"/><circle cx="13.5" cy="9.5" r="1.2" fill="${col}"/><line x1="7.5" y1="15" x2="14.5" y2="15" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+}
+function makeTender(style, size, col) {
+  if (style==='line') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><path d="M11 17.5 C11 17.5 3.5 13 3.5 8 A3.5 3.5 0 0 1 11 6.5 A3.5 3.5 0 0 1 18.5 8 C18.5 13 11 17.5 11 17.5Z" stroke="${col}" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+  if (style==='filled') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><path d="M11 17.5 C11 17.5 3.5 13 3.5 8 A3.5 3.5 0 0 1 11 6.5 A3.5 3.5 0 0 1 18.5 8 C18.5 13 11 17.5 11 17.5Z" fill="${col}" opacity="0.2" stroke="${col}" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="13" r="2.5" fill="${col}"/><circle cx="7.5" cy="10" r="1.5" fill="${col}"/><circle cx="14.5" cy="10" r="1.5" fill="${col}"/><circle cx="11" cy="7" r="1" fill="${col}"/></svg>`;
+}
+function makeRestless(style, size, col) {
+  if (style==='line') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><path d="M3 11 Q5.5 7 8 11 Q10.5 15 13 11 Q15.5 7 18 11" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M3 15 Q5.5 11 8 15 Q10.5 19 13 15 Q15.5 11 18 15" stroke="${col}" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.4"/></svg>`;
+  if (style==='filled') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><path d="M3 11 Q5.5 7 8 11 Q10.5 15 13 11 Q15.5 7 19 11" stroke="${col}" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M3 15 Q5.5 11 8 15 Q10.5 19 13 15 Q15.5 11 19 15" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.5"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="4" cy="11" r="1.2" fill="${col}"/><circle cx="7.5" cy="8" r="1.2" fill="${col}"/><circle cx="11" cy="11" r="1.5" fill="${col}"/><circle cx="14.5" cy="8" r="1.2" fill="${col}"/><circle cx="18" cy="11" r="1.2" fill="${col}"/></svg>`;
+}
+function makeGrateful(style, size, col) {
+  if (style==='line') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 13 Q11 16.5 14.5 13" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M8 8.5 Q9.5 7 11 8.5 Q12.5 7 14 8.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>`;
+  if (style==='filled') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" fill="${col}" opacity="0.12"/><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.4"/><path d="M7.5 13 Q11 16.5 14.5 13" stroke="${col}" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M8 8.5 Q9.5 7 11 8.5 Q12.5 7 14 8.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="2" fill="${col}"/><circle cx="8" cy="8" r="1.2" fill="${col}"/><circle cx="14" cy="8" r="1.2" fill="${col}"/><circle cx="8" cy="14" r="1.2" fill="${col}"/><circle cx="14" cy="14" r="1.2" fill="${col}"/><circle cx="11" cy="5" r="1" fill="${col}"/><circle cx="11" cy="17" r="1" fill="${col}"/></svg>`;
+}
+function makeAnxious(style, size, col) {
+  if (style==='line') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M8 14.5 Q11 12 14 14.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/><line x1="8" y1="9" x2="9.5" y2="10.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/><line x1="14" y1="9" x2="12.5" y2="10.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+  if (style==='filled') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" fill="${col}" opacity="0.08"/><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.4"/><path d="M8 14.5 Q11 12 14 14.5" stroke="${col}" stroke-width="1.4" stroke-linecap="round" fill="none"/><line x1="8" y1="9" x2="9.5" y2="10.5" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/><line x1="14" y1="9" x2="12.5" y2="10.5" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="1.5" fill="${col}"/><circle cx="8.5" cy="9.5" r="1.2" fill="${col}"/><circle cx="13.5" cy="9.5" r="1.2" fill="${col}"/><circle cx="7.5" cy="7" r="0.9" fill="${col}"/><circle cx="14.5" cy="7" r="0.9" fill="${col}"/></svg>`;
+}
+function makeNumb(style, size, col) {
+  if (style==='line') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3" stroke-dasharray="2.5 2"/><line x1="7.5" y1="13.5" x2="14.5" y2="13.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/><circle cx="8.5" cy="9.5" r="0.8" fill="${col}"/><circle cx="13.5" cy="9.5" r="0.8" fill="${col}"/></svg>`;
+  if (style==='filled') return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.4" stroke-dasharray="3 2"/><line x1="7.5" y1="13.5" x2="14.5" y2="13.5" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/><circle cx="8.5" cy="9.5" r="1" fill="${col}"/><circle cx="13.5" cy="9.5" r="1" fill="${col}"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="1.5" fill="${col}" opacity="0.5"/><circle cx="7" cy="11" r="1" fill="${col}" opacity="0.4"/><circle cx="15" cy="11" r="1" fill="${col}" opacity="0.4"/></svg>`;
+}
+
+const WX_IDS    = ['joy','calm','melancholy','tender','restless','grateful','anxious','numb'];
+const WX_LABELS = ['Joy','Calm','Blue','Tender','Restless','Grateful','Anxious','Numb'];
+const WX_FNS    = [makeJoy, makeCalm, makeMelancholy, makeTender, makeRestless, makeGrateful, makeAnxious, makeNumb];
+
+let wxStyle = 'line';
+
+function getWxSvg(id, style, size, col) {
+  const i = WX_IDS.indexOf(id);
+  if (i<0) return '';
+  return WX_FNS[i](style, size, col);
+}
+
+function getSmallWx(id) { return getWxSvg(id, wxStyle, 11, '#b0aba4'); }
+function getModalWx(id) { return getWxSvg(id, wxStyle, 22, '#2a2825'); }
+
+// ─────────────────────────────────────────────
+// SEASONAL THEME
+// ─────────────────────────────────────────────
+function applySeason() {
+  const m = M; // 0-based
+  let season = 'spring';
+  if (m >= 5 && m <= 7) season = 'summer';
+  else if (m >= 8 && m <= 10) season = 'autumn';
+  else if (m === 11 || m <= 1) season = 'winter';
+  document.documentElement.setAttribute('data-season', season);
+}
+
+
+let Y = new Date().getFullYear(), M = new Date().getMonth();
+let lang='en', stored={}, activeKey='', selWx='', wxEditKey='', wxEditSel='';
+
+const EN_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const JA_MONTHS=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const EN_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const JA_DAYS=['日','月','火','水','木','金','土'];
+try { stored=JSON.parse(localStorage.getItem('pj-v4')||'{}'); } catch(e){}
+try { wxStyle=localStorage.getItem('pj-wxstyle')||'line'; } catch(e){}
+
+// ─────────────────────────────────────────────
+// PERFORATIONS
+// ─────────────────────────────────────────────
+function paintPerf(canvas, bg) {
+  const w=canvas.offsetWidth||canvas.width, h=canvas.offsetHeight||canvas.height;
+  if (!w||!h) return;
+  canvas.width=w; canvas.height=h;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  const r=Math.max(3,Math.min(w,h)*0.044), step=r*2.65;
+  ctx.fillStyle=bg||'#f5f3ee';
+  for (let x=step*0.5;x<=w+r;x+=step) {
+    ctx.beginPath(); ctx.arc(x,0,r,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x,h,r,0,Math.PI*2); ctx.fill();
+  }
+  for (let y=step*0.5;y<=h+r;y+=step) {
+    ctx.beginPath(); ctx.arc(0,y,r,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(w,y,r,0,Math.PI*2); ctx.fill();
+  }
+}
+
+// ─────────────────────────────────────────────
+// RENDER CALENDAR
+// ─────────────────────────────────────────────
+function render() {
+  const days=lang==='en'?EN_DAYS:JA_DAYS;
+  document.getElementById('month-num').textContent=String(M+1).padStart(2,'0');
+  document.getElementById('year-lbl').textContent=Y;
+  document.getElementById('lang-btn').textContent=lang==='en'?'日本語':'English';
+  document.getElementById('day-headers').innerHTML=days.map(d=>`<div class="dh">${d}</div>`).join('');
+
+  const grid=document.getElementById('grid'); grid.innerHTML='';
+  const firstDay=new Date(Y,M,1).getDay(), totalDays=new Date(Y,M+1,0).getDate();
+  const today=new Date();
+
+  for (let i=0;i<firstDay;i++) { const e=document.createElement('div'); e.className='day-cell empty'; grid.appendChild(e); }
+
+  for (let d=1;d<=totalDays;d++) {
+    const key=`${Y}-${M+1}-${d}`, entry=stored[key];
+    const isToday=today.getFullYear()===Y&&today.getMonth()===M&&today.getDate()===d;
+    const cell=document.createElement('div');
+    cell.className='day-cell'+(isToday?' today':'')+(entry?' filled':'');
+
+    if (entry) {
+      const wxSvg=entry.wx?getSmallWx(entry.wx):'';
+      cell.innerHTML=`
+        <div class="cell-header">
+          <div class="day-num">${d}</div>
+          ${wxSvg?`<div class="wx-mark" title="Edit weather" onclick="openWxEdit(event,'${key}')">${wxSvg}</div>`
+                 :`<div class="wx-mark" title="Add weather" onclick="openWxEdit(event,'${key}')"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="#ccc9c2" stroke-width="1" stroke-dasharray="2 1.5"/></svg></div>`}
+        </div>
+        <div class="stamp-wrap">
+          <div class="stamp" onclick="openWxEdit(event,'${key}')">
+            <img class="stamp-img" src="${entry.img}" alt="">
+            <canvas class="stamp-perf"></canvas>
+            <button class="del-btn" onclick="delEntry(event,'${key}')">×</button>
+          </div>
+        </div>`;
+    } else {
+      cell.innerHTML=`<div class="cell-header"><div class="day-num">${d}</div></div><div class="add-hint"><div class="add-ring">+</div></div>`;
+      cell.addEventListener('click',()=>startUpload(key));
+    }
+    grid.appendChild(cell);
+  }
+
+  const total=firstDay+totalDays, rem=total%7;
+  if (rem) for (let i=0;i<7-rem;i++){const e=document.createElement('div');e.className='day-cell empty';grid.appendChild(e);}
+
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.stamp-perf').forEach(c=>paintPerf(c,'#f5f3ee'));
+  });
+}
+
+function changeMonth(dir){M+=dir;if(M>11){M=0;Y++;}if(M<0){M=11;Y--;}applySeason();render();}
+function toggleLang(){lang=lang==='en'?'ja':'en';render();}
+function delEntry(e,key){e.stopPropagation();if(confirm('Remove this stamp?')){delete stored[key];save();render();}}
+function save(){try{localStorage.setItem('pj-v4',JSON.stringify(stored));}catch(e){}}
+
+// ─────────────────────────────────────────────
+// FEELING EDIT
+// ─────────────────────────────────────────────
+function openWxEdit(e, key) {
+  e.stopPropagation();
+  wxEditKey=key; wxEditSel=stored[key]?.wx||'';
+  document.getElementById('wx-overlay').classList.add('open');
+  document.querySelectorAll('.wx-tab').forEach(t=>t.classList.toggle('active',t.dataset.style===wxStyle));
+  renderWxGrid();
+}
+function renderWxGrid() {
+  const grid=document.getElementById('wx-grid');
+  grid.innerHTML=WX_IDS.map((id,i)=>`
+    <button class="wx-opt${wxEditSel===id?' active':''}" data-id="${id}" onclick="pickWxEdit(this,'${id}')">
+      <span>${getModalWx(id)}</span>
+      <span class="wx-opt-name">${WX_LABELS[i]}</span>
+    </button>`).join('');
+}
+function pickWxEdit(btn, id) {
+  wxEditSel=id;
+  document.querySelectorAll('.wx-opt').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+}
+function setWxStyle(tab, style) {
+  wxStyle=style;
+  try{localStorage.setItem('pj-wxstyle',wxStyle);}catch(e){}
+  document.querySelectorAll('.wx-tab').forEach(t=>t.classList.toggle('active',t.dataset.style===style));
+  renderWxGrid();
+}
+function clearWx() { wxEditSel=''; document.querySelectorAll('.wx-opt').forEach(b=>b.classList.remove('active')); }
+function closeWxEdit(){ document.getElementById('wx-overlay').classList.remove('open'); }
+function saveWx() {
+  if (stored[wxEditKey]) { stored[wxEditKey].wx=wxEditSel; save(); render(); }
+  closeWxEdit();
+}
+
+// ─────────────────────────────────────────────
+// STAMPER / CROP
+// ─────────────────────────────────────────────
+let crop={x:0,y:0,scale:1,imgW:0,imgH:0,dragging:false,sx:0,sy:0};
+let pinch={active:false,lastDist:0};
+let stampDragMoved=false;
+
+function startUpload(key){
+  activeKey=key; selWx='';
+  document.getElementById('source-overlay').classList.add('open');
+}
+
+function handleSourceOverlayClick(e){
+  if(e.target===document.getElementById('source-overlay')) closeSourcePicker();
+}
+function closeSourcePicker(){ document.getElementById('source-overlay').classList.remove('open'); }
+
+function pickSource(src) {
+  closeSourcePicker();
+  if (src==='camera') {
+    document.getElementById('camera-input').value='';
+    document.getElementById('camera-input').click();
+  } else {
+    document.getElementById('file-input').value='';
+    document.getElementById('file-input').click();
+  }
+}
+
+document.getElementById('file-input').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>openStamper(ev.target.result);
+  r.readAsDataURL(f);
+});
+
+document.getElementById('camera-input').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>openStamper(ev.target.result);
+  r.readAsDataURL(f);
+});
+
+function openStamper(src) {
+  const img=document.getElementById('stamper-img');
+  img.src=src;
+  img.onload=()=>{
+    document.getElementById('stamper-overlay').classList.add('open');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const win=document.getElementById('stamper-window');
+      const bw=win.clientWidth, bh=win.clientHeight;
+      const iw=img.naturalWidth, ih=img.naturalHeight;
+      const s=Math.max(bw/iw, bh/ih);
+      crop={x:(bw-iw*s)/2,y:(bh-ih*s)/2,scale:s,imgW:iw,imgH:ih,dragging:false,sx:0,sy:0};
+      applyCrop();
+      const perf=document.getElementById('stamper-perf');
+      perf.width=bw; perf.height=bh;
+      paintPerf(perf,'#e8e4dc');
+    }));
+  };
+}
+
+function applyCrop(){
+  const img=document.getElementById('stamper-img');
+  img.style.left=crop.x+'px'; img.style.top=crop.y+'px';
+  img.style.width=(crop.imgW*crop.scale)+'px'; img.style.height=(crop.imgH*crop.scale)+'px';
+}
+function clamp(){
+  const win=document.getElementById('stamper-window');
+  const bw=win.clientWidth,bh=win.clientHeight,iw=crop.imgW*crop.scale,ih=crop.imgH*crop.scale;
+  crop.x=Math.min(0,Math.max(bw-iw,crop.x)); crop.y=Math.min(0,Math.max(bh-ih,crop.y));
+}
+
+// ── Stamper window interactions — initialised after DOM ready ──
+function initStamperListeners() {
+  const sw=document.getElementById('stamper-window');
+
+  sw.addEventListener('mousedown',e=>{
+    crop.dragging=true; stampDragMoved=false;
+    crop.sx=e.clientX-crop.x; crop.sy=e.clientY-crop.y;
+    e.preventDefault(); e.stopPropagation();
+  });
+  window.addEventListener('mousemove',e=>{
+    if(!crop.dragging)return;
+    stampDragMoved=true;
+    crop.x=e.clientX-crop.sx; crop.y=e.clientY-crop.sy; clamp(); applyCrop();
+  });
+  window.addEventListener('mouseup',()=>{crop.dragging=false;});
+
+  sw.addEventListener('touchstart',e=>{
+    e.preventDefault();
+    if(e.touches.length===1 && !pinch.active){
+      const t=e.touches[0];
+      crop.dragging=true; stampDragMoved=false;
+      crop.sx=t.clientX-crop.x; crop.sy=t.clientY-crop.y;
+    } else if(e.touches.length===2){
+      crop.dragging=false; pinch.active=true;
+      pinch.lastDist=Math.hypot(
+        e.touches[0].clientX-e.touches[1].clientX,
+        e.touches[0].clientY-e.touches[1].clientY
+      );
+    }
+  },{passive:false});
+
+  sw.addEventListener('touchmove',e=>{
+    e.preventDefault();
+    if(e.touches.length===1 && crop.dragging && !pinch.active){
+      const t=e.touches[0];
+      stampDragMoved=true;
+      crop.x=t.clientX-crop.sx; crop.y=t.clientY-crop.sy; clamp(); applyCrop();
+    } else if(e.touches.length===2 && pinch.active){
+      const dist=Math.hypot(
+        e.touches[0].clientX-e.touches[1].clientX,
+        e.touches[0].clientY-e.touches[1].clientY
+      );
+      if(pinch.lastDist===0){ pinch.lastDist=dist; return; }
+      const rect=sw.getBoundingClientRect();
+      const ratio=dist/pinch.lastDist;
+      const ns=Math.max(crop.scale*0.25, Math.min(crop.scale*8, crop.scale*ratio));
+      const mx=((e.touches[0].clientX+e.touches[1].clientX)/2)-rect.left;
+      const my=((e.touches[0].clientY+e.touches[1].clientY)/2)-rect.top;
+      crop.x=mx-(mx-crop.x)*(ns/crop.scale);
+      crop.y=my-(my-crop.y)*(ns/crop.scale);
+      crop.scale=ns; clamp(); applyCrop();
+      pinch.lastDist=dist;
+    }
+  },{passive:false});
+
+  sw.addEventListener('touchend',e=>{
+    e.preventDefault();
+    if(e.touches.length<2){ pinch.active=false; pinch.lastDist=0; }
+    if(e.touches.length===0){ crop.dragging=false; }
+    else if(e.touches.length===1 && !pinch.active){
+      const t=e.touches[0];
+      crop.dragging=true; stampDragMoved=false;
+      crop.sx=t.clientX-crop.x; crop.sy=t.clientY-crop.y;
+    }
+  },{passive:false});
+
+  sw.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const rect=sw.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+    const delta=e.deltaY>0?0.92:1.09;
+    const ns=Math.max(crop.scale*0.25, Math.min(crop.scale*8, crop.scale*delta));
+    crop.x=mx-(mx-crop.x)*(ns/crop.scale);
+    crop.y=my-(my-crop.y)*(ns/crop.scale);
+    crop.scale=ns; clamp(); applyCrop();
+  },{passive:false});
+
+  // Stamper device click — stamp on tap, not on drag
+  document.getElementById('stamper-device').addEventListener('click',e=>{
+    if(e.target.closest('#stamper-window')){
+      if(!stampDragMoved) doStamp();
+      stampDragMoved=false;
+      return;
+    }
+    doStamp();
+  },{capture:false});
+}
+
+// ── Click device (not on window) = stamp ──
+function triggerPress() {
+  const dev=document.getElementById('stamper-device');
+  dev.classList.add('pressing');
+  const rect=dev.getBoundingClientRect();
+  const splat=document.getElementById('ink-splat');
+  splat.style.left=(rect.left+rect.width/2)+'px';
+  splat.style.top=(rect.top+rect.height*0.38)+'px';
+  splat.classList.remove('go');
+  void splat.offsetWidth;
+  splat.classList.add('go');
+  setTimeout(()=>{dev.classList.remove('pressing');},180);
+}
+
+function doStamp() {
+  triggerPress();
+  setTimeout(()=>{
+    const win=document.getElementById('stamper-window');
+    const bw=win.clientWidth,bh=win.clientHeight;
+    const canvas=document.getElementById('crop-canvas');
+    canvas.width=bw; canvas.height=bh;
+    const ctx=canvas.getContext('2d');
+    const img=document.getElementById('stamper-img');
+    ctx.drawImage(img,crop.x,crop.y,crop.imgW*crop.scale,crop.imgH*crop.scale);
+    stored[activeKey]={img:canvas.toDataURL('image/jpeg',0.84),wx:selWx};
+    save(); closeStamper(); render();
+  },210);
+}
+
+// Click backdrop to close
+function handleOverlayClick(e){
+  if(e.target===document.getElementById('stamper-overlay')) closeStamper();
+}
+function closeStamper(){document.getElementById('stamper-overlay').classList.remove('open');}
+
+
+// ─────────────────────────────────────────────
+// EXPORT
+// ─────────────────────────────────────────────
+async function exportPage() {
+  showToast('Preparing export…');
+  await new Promise(r=>setTimeout(r,100));
+
+  const book=document.querySelector('.book');
+  const bookRect=book.getBoundingClientRect();
+  const scale=2;
+  // include full book including footer
+  const W=Math.round(bookRect.width*scale), H=Math.round(bookRect.height*scale);
+
+  const canvas=document.getElementById('export-canvas');
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+
+  // Background — use seasonal cream
+  const seasonCreams = {spring:'#f6f3ed', summer:'#f8f6f1', autumn:'#f4f0e8', winter:'#f5f4f2'};
+  const m = M;
+  let season = 'spring';
+  if (m>=5&&m<=7) season='summer';
+  else if (m>=8&&m<=10) season='autumn';
+  else if (m===11||m<=1) season='winter';
+  ctx.fillStyle = seasonCreams[season];
+  ctx.fillRect(0,0,W,H);
+
+  // Month number (top left)
+  ctx.fillStyle='#2a2825';
+  ctx.font=`italic ${Math.round(56*scale/1.6)}px "EB Garamond", Georgia, serif`;
+  ctx.textBaseline='top';
+  ctx.fillText(String(M+1).padStart(2,'0'), Math.round(52*scale/1.6), Math.round(44*scale/1.6));
+
+  // Draw grid lines and day numbers
+  const cells=document.querySelectorAll('.day-cell');
+  const gridEl=document.getElementById('grid');
+  const gridRect=gridEl.getBoundingClientRect();
+  const offX=Math.round((gridRect.left-bookRect.left)*scale);
+  const offY=Math.round((gridRect.top-bookRect.top)*scale);
+  const gridW=Math.round(gridRect.width*scale);
+  const gridH=Math.round(gridRect.height*scale);
+  const cellW=Math.round(gridW/7);
+
+  // grid border
+  ctx.strokeStyle='#e0dbd1'; ctx.lineWidth=1;
+  ctx.strokeRect(offX, offY, gridW, gridH);
+
+  const firstDay=new Date(Y,M,1).getDay(), totalDays=new Date(Y,M+1,0).getDate();
+  const today=new Date();
+  const rows=Math.ceil((firstDay+totalDays)/7);
+  const cellH=Math.round(gridH/rows);
+
+  // Day header row
+  const dhEl=document.getElementById('day-headers');
+  const dhRect=dhEl.getBoundingClientRect();
+  const dhOffY=Math.round((dhRect.top-bookRect.top)*scale);
+  const dhH=Math.round(dhRect.height*scale);
+  ctx.strokeStyle='#e0dbd1'; ctx.lineWidth=1;
+  const dayNames=lang==='en'?EN_DAYS:JA_DAYS;
+  ctx.font=`${Math.round(10*scale/1.6)}px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle='#b0aba4'; ctx.textAlign='center';
+  for (let i=0;i<7;i++) {
+    const cx=offX+i*cellW, cy=dhOffY;
+    ctx.strokeRect(cx,cy,cellW,dhH);
+    ctx.fillText(dayNames[i], cx+cellW/2, cy+dhH*0.25);
+  }
+  ctx.textAlign='left';
+
+  // Cells
+  let col=firstDay, row=0;
+  for (let d=1;d<=totalDays;d++) {
+    const key=`${Y}-${M+1}-${d}`;
+    const entry=stored[key];
+    const cx=offX+col*cellW, cy=offY+row*cellH;
+    ctx.strokeStyle='#e0dbd1'; ctx.lineWidth=1;
+    ctx.strokeRect(cx,cy,cellW,cellH);
+
+    if (entry?.img) {
+      await new Promise(resolve=>{
+        const img=new Image(); img.crossOrigin='anonymous';
+        img.onload=()=>{
+          const pad=Math.round(8*scale/1.6);
+          const sw=cellW-pad*2, sh=cellH-pad*2;
+          ctx.save();
+          ctx.beginPath(); ctx.rect(cx+pad,cy+pad,sw,sh); ctx.clip();
+          const ir=img.width/img.height, sr=sw/sh;
+          let dw,dh,dx,dy;
+          if(ir>sr){dh=sh;dw=dh*ir;dx=cx+pad-(dw-sw)/2;dy=cy+pad;}
+          else{dw=sw;dh=dw/ir;dx=cx+pad;dy=cy+pad-(dh-sh)/2;}
+          ctx.drawImage(img,dx,dy,dw,dh);
+          ctx.restore();
+          // Perforations
+          const r2=Math.max(3,Math.min(sw,sh)*0.044), step2=r2*2.65;
+          ctx.fillStyle='#f5f3ee';
+          for(let x=cx+pad+step2*0.5;x<=cx+pad+sw;x+=step2){ctx.beginPath();ctx.arc(x,cy+pad,r2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x,cy+pad+sh,r2,0,Math.PI*2);ctx.fill();}
+          for(let y=cy+pad+step2*0.5;y<=cy+pad+sh;y+=step2){ctx.beginPath();ctx.arc(cx+pad,y,r2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(cx+pad+sw,y,r2,0,Math.PI*2);ctx.fill();}
+          resolve();
+        };
+        img.onerror=resolve;
+        img.src=entry.img;
+      });
+    } else {
+      // day number
+      const isToday=today.getFullYear()===Y&&today.getMonth()===M&&today.getDate()===d;
+      ctx.font=`italic ${Math.round(11*scale/1.6)}px "EB Garamond", Georgia, serif`;
+      ctx.fillStyle=isToday?'#7a7670':'#b0aba4';
+      ctx.fillText(String(d), cx+Math.round(9*scale/1.6), cy+Math.round(16*scale/1.6));
+    }
+
+    col++; if(col>6){col=0;row++;}
+  }
+
+  // ── Footer bar (mirrors nav-bar) ──
+  const navH = Math.round(58 * scale / 1.6);
+  const navY = H - navH;
+
+  // thin separator line
+  ctx.strokeStyle = season==='winter' ? '#dddbd6' : season==='autumn' ? '#ddd5c6' : season==='summer' ? '#e3dfd5' : '#e0d9cc';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(offX, navY); ctx.lineTo(offX+gridW, navY); ctx.stroke();
+
+  // ‹ year › — centred
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  const navMid = navY + navH * 0.38;
+
+  ctx.font=`${Math.round(22*scale/1.6)}px "EB Garamond", Georgia, serif`;
+  ctx.fillStyle='#b0aba4';
+  ctx.fillText('‹', offX + gridW*0.35, navMid);
+  ctx.fillText('›', offX + gridW*0.65, navMid);
+
+  ctx.font=`${Math.round(10*scale/1.6)}px "Cormorant Garamond", Georgia, serif`;
+  ctx.letterSpacing='5px';
+  ctx.fillStyle='#b0aba4';
+  ctx.fillText(String(Y), W/2, navMid);
+
+  // contact info — bottom
+  ctx.font=`${Math.round(9*scale/1.6)}px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle='rgba(176,171,164,0.6)';
+  ctx.fillText('Hibi Diary · made by Lynn Lim · ' + _exportEmail, W/2, navY + navH*0.72);
+  ctx.textAlign='left'; ctx.textBaseline='top';
+
+  // Convert and download
+  const dataURL=canvas.toDataURL('image/png');
+  const a=document.createElement('a');
+  a.href=dataURL;
+  a.download=`journal-${Y}-${String(M+1).padStart(2,'0')}.png`;
+  a.click();
+  showToast('Saved to downloads');
+}
+
+// ─────────────────────────────────────────────
+// EXPORT SHARE — portrait 4:5 for Instagram
+// ─────────────────────────────────────────────
+async function exportShare() {
+  showToast('Preparing share image…');
+  await new Promise(r=>setTimeout(r,80));
+
+  // 4:5 portrait at 1080×1350 (standard Instagram)
+  const SW=1080, SH=1350;
+  const canvas=document.getElementById('export-canvas');
+  canvas.width=SW; canvas.height=SH;
+  const ctx=canvas.getContext('2d');
+
+  // Seasonal palette
+  const seasonData = {
+    spring:{ cream:'#f6f3ed', cream2:'#ede8de', cream3:'#e0d9cc', ink:'#2a2723', ink3:'#aca59e' },
+    summer:{ cream:'#f8f6f1', cream2:'#efece4', cream3:'#e3dfd5', ink:'#28261f', ink3:'#a8a294' },
+    autumn:{ cream:'#f4f0e8', cream2:'#ebe4d8', cream3:'#ddd5c6', ink:'#2c2618', ink3:'#b0a890' },
+    winter:{ cream:'#f5f4f2', cream2:'#eceae6', cream3:'#dddbd6', ink:'#252428', ink3:'#a8a8b0' }
+  };
+  const m=M;
+  let season='spring';
+  if(m>=5&&m<=7) season='summer';
+  else if(m>=8&&m<=10) season='autumn';
+  else if(m===11||m<=1) season='winter';
+  const pal=seasonData[season];
+
+  // Background
+  ctx.fillStyle=pal.cream;
+  ctx.fillRect(0,0,SW,SH);
+
+  // Subtle page-line texture
+  ctx.strokeStyle=pal.cream3; ctx.lineWidth=1; ctx.globalAlpha=0.35;
+  for(let y=0;y<SH;y+=36){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(SW,y);ctx.stroke(); }
+  ctx.globalAlpha=1;
+
+  // ── Header ──
+  const hdrH=200;
+  // Large italic month number
+  ctx.fillStyle=pal.ink;
+  ctx.font=`italic 130px "EB Garamond", Georgia, serif`;
+  ctx.textBaseline='top'; ctx.textAlign='left';
+  ctx.fillText(String(M+1).padStart(2,'0'), 72, 52);
+
+  // Month name + year — right aligned
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  ctx.font=`300 22px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle=pal.ink3; ctx.textAlign='right';
+  ctx.fillText(months[M].toUpperCase(), SW-72, 72);
+  ctx.font=`300 16px "Cormorant Garamond", Georgia, serif`;
+  ctx.letterSpacing='6px';
+  ctx.fillText(String(Y), SW-72, 102);
+  ctx.letterSpacing='0px';
+
+  // Separator line
+  ctx.strokeStyle=pal.cream3; ctx.lineWidth=1; ctx.globalAlpha=1;
+  ctx.beginPath(); ctx.moveTo(72,hdrH-16); ctx.lineTo(SW-72,hdrH-16); ctx.stroke();
+
+  // ── Grid ──
+  const firstDay=new Date(Y,M,1).getDay(), totalDays=new Date(Y,M+1,0).getDate();
+  const rows=Math.ceil((firstDay+totalDays)/7);
+  const gridX=72, gridY=hdrH;
+  const gridW=SW-144, gridH=SH-hdrH-130;
+  const cellW=Math.round(gridW/7);
+  const cellH=Math.round(gridH/rows);
+
+  // Day name headers
+  const dayNames=lang==='en'?EN_DAYS:JA_DAYS;
+  ctx.font=`300 14px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle=pal.ink3; ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(let i=0;i<7;i++){
+    ctx.fillText(dayNames[i].toUpperCase(), gridX+i*cellW+cellW/2, gridY+18);
+  }
+  // Header bottom border
+  ctx.strokeStyle=pal.cream3; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(gridX,gridY+34); ctx.lineTo(gridX+gridW,gridY+34); ctx.stroke();
+
+  const cellsY=gridY+34;
+
+  // Cell borders (full grid outline + inner lines)
+  ctx.strokeStyle=pal.cream3; ctx.lineWidth=1;
+  for(let r=0;r<=rows;r++){
+    ctx.beginPath(); ctx.moveTo(gridX,cellsY+r*cellH); ctx.lineTo(gridX+gridW,cellsY+r*cellH); ctx.stroke();
+  }
+  for(let c=0;c<=7;c++){
+    ctx.beginPath(); ctx.moveTo(gridX+c*cellW,cellsY); ctx.lineTo(gridX+c*cellW,cellsY+rows*cellH); ctx.stroke();
+  }
+
+  // Draw cells
+  const today=new Date();
+  let col=firstDay, row=0;
+  for(let d=1;d<=totalDays;d++){
+    const key=`${Y}-${M+1}-${d}`;
+    const entry=stored[key];
+    const cx=gridX+col*cellW, cy=cellsY+row*cellH;
+    const isToday=today.getFullYear()===Y&&today.getMonth()===M&&today.getDate()===d;
+
+    if(entry?.img){
+      await new Promise(resolve=>{
+        const img=new Image(); img.crossOrigin='anonymous';
+        img.onload=()=>{
+          // stamp area — inset with portrait crop
+          const pad=6, sw=cellW-pad*2, sh=cellH-pad*2;
+
+          ctx.save();
+          ctx.shadowColor='rgba(0,0,0,0.12)';
+          ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+          ctx.beginPath(); ctx.rect(cx+pad, cy+pad, sw, sh); ctx.clip();
+          ctx.shadowColor='transparent';
+
+          const ir=img.width/img.height, sr=sw/sh;
+          let dw,dh,dx,dy;
+          if(ir>sr){dh=sh;dw=dh*ir;dx=cx+pad-(dw-sw)/2;dy=cy+pad;}
+          else{dw=sw;dh=dw/ir;dx=cx+pad;dy=cy+pad-(dh-sh)/2;}
+          ctx.drawImage(img,dx,dy,dw,dh);
+          ctx.restore();
+
+          // Perforations
+          const r2=Math.max(4,Math.min(sw,sh)*0.04), step2=r2*2.6;
+          const sx=cx+pad, sy=cy+pad;
+          ctx.fillStyle=pal.cream;
+          for(let x=sx+step2*0.5;x<=sx+sw;x+=step2){
+            ctx.beginPath();ctx.arc(x,sy,r2,0,Math.PI*2);ctx.fill();
+            ctx.beginPath();ctx.arc(x,sy+sh,r2,0,Math.PI*2);ctx.fill();
+          }
+          for(let y=sy+step2*0.5;y<=sy+sh;y+=step2){
+            ctx.beginPath();ctx.arc(sx,y,r2,0,Math.PI*2);ctx.fill();
+            ctx.beginPath();ctx.arc(sx+sw,y,r2,0,Math.PI*2);ctx.fill();
+          }
+
+          // Day number — left margin strip
+          ctx.font=`italic 13px "EB Garamond", Georgia, serif`;
+          ctx.fillStyle=pal.cream; ctx.textAlign='left'; ctx.textBaseline='top';
+          ctx.fillText(String(d), cx+3, cy+5);
+
+          resolve();
+        };
+        img.onerror=resolve;
+        img.src=entry.img;
+      });
+    } else {
+      // Empty cell — day number only
+      ctx.font=`italic ${isToday?'14px':'12px'} "EB Garamond", Georgia, serif`;
+      ctx.fillStyle=isToday?pal.ink:pal.ink3;
+      ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(String(d), cx+6, cy+8);
+    }
+
+    col++; if(col>6){col=0;row++;}
+  }
+
+  // ── Footer ──
+  const ftY=cellsY+rows*cellH+28;
+  ctx.strokeStyle=pal.cream3; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(72,ftY); ctx.lineTo(SW-72,ftY); ctx.stroke();
+
+  ctx.font=`300 15px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle=pal.ink3; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(`‹  ${Y}  ›`, SW/2, ftY+32);
+
+  ctx.font=`300 13px "Cormorant Garamond", Georgia, serif`;
+  ctx.fillStyle=pal.ink3;
+  ctx.globalAlpha=0.5;
+  ctx.fillText('Hibi Diary · made by Lynn Lim · ' + _exportEmail, SW/2, ftY+62);
+  ctx.globalAlpha=1;
+
+  // Download
+  const dataURL=canvas.toDataURL('image/png');
+  const a=document.createElement('a');
+  a.href=dataURL;
+  a.download=`journal-share-${Y}-${String(M+1).padStart(2,'0')}.png`;
+  a.click();
+  showToast('Share image saved');
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+applySeason();
+render();
+initStamperListeners();
+</script>
+</body>
+</html>
