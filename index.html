@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -90,15 +91,16 @@ body {
 }
 .book::after { display:none; }
 .book-inner { padding: 44px 52px 34px 52px; flex:1; display:flex; flex-direction:column; position:relative; z-index:2; }
-.top-bar { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:26px; }
+.top-bar { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:0; padding-bottom:18px; border-bottom: 1px solid var(--cream3); }
+.filter-bar-wrap { border-bottom: 1px solid var(--cream3); }
 .month-num { font-family:'EB Garamond',serif; font-style:italic; font-size:60px; font-weight:400; color:var(--ink); letter-spacing:-2px; line-height:1; }
 .top-right { display:flex; gap:16px; align-items:center; padding-bottom:8px; }
 .hdr-btn { font-family:'Cormorant Garamond',serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--ink3); background:none; border:none; cursor:pointer; transition:color 0.2s; padding:0; }
 .hdr-btn:hover { color:var(--ink); }
 
 /* ── CALENDAR ── */
-.day-headers { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--cream3); border-left:1px solid var(--cream3); }
-.dh { font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--ink3); text-align:center; padding:9px 4px 7px; border-right:1px solid var(--cream3); border-bottom:1px solid var(--cream3); }
+.day-headers { display:grid; grid-template-columns:repeat(7,1fr); border-left:1px solid var(--cream3); }
+.dh { font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--ink3); text-align:center; padding:9px 4px 7px; border-right:1px solid var(--cream3); border-bottom:1px solid var(--cream3); border-top:1px solid var(--cream3); }
 .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); border-left:1px solid var(--cream3); flex:1; }
 .day-cell { border-right:1px solid var(--cream3); border-bottom:1px solid var(--cream3); min-height:116px; position:relative; cursor:pointer; transition:background 0.15s; overflow:hidden; }
 .day-cell.empty { cursor:default; }
@@ -145,22 +147,20 @@ body {
 
 /* ── EMOTION FILTER BAR ── */
 .filter-bar {
-  display:flex; gap:6px; flex-wrap:wrap;
-  padding:0 0 14px; margin-top:-8px;
+  display:flex; gap:5px; flex-wrap:wrap;
+  padding:10px 0 12px;
 }
 .filter-pill {
-  display:flex; align-items:center; gap:4px;
-  padding:3px 8px 3px 5px;
+  display:flex; align-items:center; justify-content:center;
+  width:28px; height:28px;
   border:1px solid var(--cream3);
-  border-radius:20px;
+  border-radius:50%;
   background:none; cursor:pointer;
-  font-family:'Cormorant Garamond',serif;
-  font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
-  color:var(--ink3);
   transition: all 0.15s;
+  padding:0;
 }
-.filter-pill:hover { border-color:var(--ink3); color:var(--ink); }
-.filter-pill.active { border-color:var(--ink); color:var(--ink); background:var(--cream2); }
+.filter-pill:hover { border-color:var(--ink3); }
+.filter-pill.active { border-color:var(--ink); background:var(--cream2); }
 
 /* Dimmed cells when filter active */
 .day-cell.dimmed { opacity:0.2; }
@@ -391,8 +391,9 @@ body {
     flex:1;
     display:flex; flex-direction:column;
   }
-  .top-bar { padding:0 14px; margin-bottom:14px; }
+  .top-bar { padding:0 14px; margin-bottom:0; padding-bottom:14px; }
   .month-num { font-size:44px; }
+  .filter-bar { padding:8px 14px 10px; }
 
   /* Day headers — no side padding, flush to edges */
   .day-headers {
@@ -569,39 +570,41 @@ const _exportEmail = _e;
 // ─────────────────────────────────────────────
 // EMOTION ICONS — line style only
 // ─────────────────────────────────────────────
-const WX_IDS    = ['joy','inspired','content','blue','grateful','calm','tender','sad'];
-const WX_LABELS = ['Joy','Inspired','Content','Blue','Grateful','Calm','Tender','Sad'];
-const WX_LABELS_JA = ['喜び','感動','満足','憂鬱','感謝','穏やか','優しさ','悲しみ'];
-const WX_LABELS_ZH = ['喜悦','灵感','满足','忧郁','感恩','平静','温柔','悲伤'];
+const WX_IDS    = ['happy','sad','confused','loving','inspired','curious','excited','mad'];
+const WX_LABELS = ['Happy','Sad','Confused','Loving','Inspired','Curious','Excited','Mad'];
+const WX_LABELS_JA = ['嬉しい','悲しい','困惑','愛情','感動','好奇心','興奮','怒り'];
+const WX_LABELS_ZH = ['快乐','悲伤','困惑','爱意','灵感','好奇','兴奋','愤怒'];
 
-function makeJoy(size, col) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 13.5 Q11 17 14.5 13.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="1" fill="${col}"/><circle cx="13.5" cy="9.5" r="1" fill="${col}"/></svg>`;
-}
-function makeInspired(size, col) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><path d="M11 3 L12.5 8.5 L18 8.5 L13.5 12 L15.5 18 L11 14.5 L6.5 18 L8.5 12 L4 8.5 L9.5 8.5 Z" stroke="${col}" stroke-width="1.2" stroke-linejoin="round" fill="none"/></svg>`;
-}
-function makeContent(size, col) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M8 13.5 Q11 15.5 14 13.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><line x1="8.5" y1="9.5" x2="10" y2="9.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round"/><line x1="12" y1="9.5" x2="13.5" y2="9.5" stroke="${col}" stroke-width="1.3" stroke-linecap="round"/></svg>`;
-}
-function makeBlue(size, col) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 15 Q11 12 14.5 15" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="1" fill="${col}"/><circle cx="13.5" cy="9.5" r="1" fill="${col}"/><line x1="9" y1="7.5" x2="8" y2="9" stroke="${col}" stroke-width="1" stroke-linecap="round"/><line x1="13" y1="7.5" x2="14" y2="9" stroke="${col}" stroke-width="1" stroke-linecap="round"/></svg>`;
-}
-function makeGrateful(size, col) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 13 Q11 16.5 14.5 13" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M8 8.5 Q9.5 7 11 8.5 Q12.5 7 14 8.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>`;
-}
-function makeCalm(size, col) {
-  // Closed curved eyes + soft smile — serene and peaceful
-  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 9.5 Q8.5 8.2 9.5 9.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M12.5 9.5 Q13.5 8.2 14.5 9.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M8 13.5 Q11 15.5 14 13.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>`;
-}
-function makeTender(size, col) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><path d="M11 17.5 C11 17.5 3.5 13 3.5 8 A3.5 3.5 0 0 1 11 6.5 A3.5 3.5 0 0 1 18.5 8 C18.5 13 11 17.5 11 17.5Z" stroke="${col}" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+function makeHappy(size, col) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 13 Q11 16.5 14.5 13" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="1" fill="${col}"/><circle cx="13.5" cy="9.5" r="1" fill="${col}"/></svg>`;
 }
 function makeSad(size, col) {
-  // Sad eyes + downturned mouth + teardrop shape
-  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 15 Q11 12 14.5 15" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="0.9" fill="${col}"/><circle cx="13.5" cy="9.5" r="0.9" fill="${col}"/><path d="M9 11.5 C9 11.5 8 13 8.5 13.8 C8.8 14.3 9.5 14.3 9.8 13.8 C10.3 13 9 11.5 9 11.5Z" stroke="${col}" stroke-width="0.9" stroke-linejoin="round" fill="none"/></svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 15 Q11 12 14.5 15" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="0.9" fill="${col}"/><circle cx="13.5" cy="9.5" r="0.9" fill="${col}"/><path d="M8.8 11.8 Q8.2 13.2 8.8 14 Q9.4 14.6 9.8 14 Q10.2 13.2 9.5 11.8 Q9.15 11.2 8.8 11.8Z" stroke="${col}" stroke-width="0.9" fill="none"/></svg>`;
+}
+function makeConfused(size, col) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M8.5 15 Q9.5 13.5 11 14 Q12.5 14.5 13.5 13.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="9.5" r="0.9" fill="${col}"/><circle cx="13.5" cy="9.5" r="0.9" fill="${col}"/><path d="M11 15.8 L11 16.8" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/><circle cx="11" cy="17.8" r="0.7" fill="${col}"/></svg>`;
+}
+function makeLoving(size, col) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><path d="M11 18 C11 18 3 13 3 7.5 A4 4 0 0 1 11 6 A4 4 0 0 1 19 7.5 C19 13 11 18 11 18Z" stroke="${col}" stroke-width="1.3" stroke-linejoin="round" fill="none"/></svg>`;
+}
+function makeInspired(size, col) {
+  // Lightbulb
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><path d="M11 3 C7.7 3 5 5.7 5 9 C5 11.5 6.5 13.6 8.5 14.6 L8.5 16.5 L13.5 16.5 L13.5 14.6 C15.5 13.6 17 11.5 17 9 C17 5.7 14.3 3 11 3Z" stroke="${col}" stroke-width="1.2" stroke-linejoin="round" fill="none"/><line x1="9" y1="18" x2="13" y2="18" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/><line x1="9.5" y1="19.5" x2="12.5" y2="19.5" stroke="${col}" stroke-width="1.1" stroke-linecap="round"/><line x1="11" y1="6" x2="11" y2="9" stroke="${col}" stroke-width="1" stroke-linecap="round"/><line x1="9.5" y1="10.5" x2="12.5" y2="10.5" stroke="${col}" stroke-width="1" stroke-linecap="round"/></svg>`;
+}
+function makeCurious(size, col) {
+  // Two eyeballs looking sideways
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><ellipse cx="7" cy="11" rx="4" ry="5.5" stroke="${col}" stroke-width="1.2"/><circle cx="8" cy="11" r="1.5" fill="${col}"/><ellipse cx="15" cy="11" rx="4" ry="5.5" stroke="${col}" stroke-width="1.2"/><circle cx="16" cy="11" r="1.5" fill="${col}"/></svg>`;
+}
+function makeExcited(size, col) {
+  // Big grin, stars/sparkles around face
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="12" r="7" stroke="${col}" stroke-width="1.3"/><path d="M7.5 14 Q11 17.5 14.5 14" stroke="${col}" stroke-width="1.3" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="10.5" r="1" fill="${col}"/><circle cx="13.5" cy="10.5" r="1" fill="${col}"/><line x1="11" y1="1" x2="11" y2="3" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/><line x1="19" y1="5" x2="17.5" y2="6" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/><line x1="3" y1="5" x2="4.5" y2="6" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+}
+function makeMad(size, col) {
+  // Angry brows + frown
+  return `<svg width="${size}" height="${size}" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="${col}" stroke-width="1.3"/><path d="M7.5 15 Q11 12.5 14.5 15" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/><circle cx="8.5" cy="10" r="0.9" fill="${col}"/><circle cx="13.5" cy="10" r="0.9" fill="${col}"/><path d="M7 7.5 Q8.5 8.5 10 8" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/><path d="M12 8 Q13.5 8.5 15 7.5" stroke="${col}" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>`;
 }
 
-const WX_FNS = [makeJoy, makeInspired, makeContent, makeBlue, makeGrateful, makeCalm, makeTender, makeSad];
+const WX_FNS = [makeHappy, makeSad, makeConfused, makeLoving, makeInspired, makeCurious, makeExcited, makeMad];
 
 const wxStyle = 'line';
 
@@ -613,6 +616,7 @@ function getWxSvg(id, size, col) {
 
 function getSmallWx(id) { return getWxSvg(id, 11, '#b0aba4'); }
 function getModalWx(id) { return getWxSvg(id, 24, '#2a2825'); }
+
 
 // ─────────────────────────────────────────────
 // SEASONAL THEME
@@ -735,14 +739,11 @@ function save(){try{localStorage.setItem('pj-v4',JSON.stringify(stored));}catch(
 // ─────────────────────────────────────────────
 function renderFilterBar() {
   const bar = document.getElementById('filter-bar');
-  const labels = lang==='ja' ? WX_LABELS_JA : lang==='zh' ? WX_LABELS_ZH : WX_LABELS;
-  // Only show emotions that exist in this month
   const usedIds = new Set(Object.values(stored).map(e=>e.wx).filter(Boolean));
   if (usedIds.size === 0) { bar.innerHTML=''; return; }
   bar.innerHTML = WX_IDS.map((id,i) => usedIds.has(id) ? `
-    <button class="filter-pill${activeFilter===id?' active':''}" onclick="setFilter('${id}')">
-      ${getWxSvg(id,11,activeFilter===id?'#2a2825':'#b0aba4')}
-      ${labels[i]}
+    <button class="filter-pill${activeFilter===id?' active':''}" onclick="setFilter('${id}')" title="${WX_LABELS[i]}">
+      ${getWxSvg(id, 14, activeFilter===id?'#2a2825':'#b0aba4')}
     </button>` : '').join('');
 }
 function setFilter(id) {
